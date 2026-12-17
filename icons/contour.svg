@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460">
+ <defs>
+   <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0v27" fill="none" stroke="#ffe4c7" stroke-opacity=".10"/></pattern>
+   <linearGradient id="line" x1=".1" x2="1" y1="1" y2=".2"><stop stop-color="#c1533a"/><stop offset=".56" stop-color="#f18061"/><stop offset="1" stop-color="#f3ba8f"/></linearGradient>
+   <linearGradient id="plate" x2=".7" y2="1"><stop stop-color="#421f19"/><stop offset="1" stop-color="#150b0a"/></linearGradient>
+   <radialGradient id="light"><stop stop-color="#8f4029" stop-opacity=".8"/><stop offset="1" stop-color="#8f4029" stop-opacity="0"/></radialGradient>
+   <pattern id="grain" width="101" height="95" patternUnits="userSpaceOnUse"><path stroke="#e5a682" opacity=".31" stroke-width="1.2" d="M6 7l1 1m17 11l1 1m3 37l1 1m21-46 1 1m-15 65 1 1m-12-22 1 1m46 20 1 1m-8-47 1 1m23 62 1 1m-9-51 1 1m-15-37 1 1m-50 54 1 1m28 20 1 1m32-12 1 1m-57-30 1 1m60-27 1 1m16 38 1 1m-44-1 1 1m43 34 1 1m-80-70 1 1m-15 34 1 1"/></pattern>
+   <path id="wave" d="M-25 528C257 529 369 357 503 213S725 42 947-47c103-41 195-147 207-251"/>
+ </defs>
+ <path fill="#160d0c" d="M0 0h1000v460H0z"/>
+ <path fill="url(#plate)" d="M115 460C390 380 490 163 661 71 746 25 817 16 930 0h70v460z"/>
+ <ellipse cx="848" cy="324" rx="459" ry="301" fill="url(#light)"/>
+ <path fill="url(#grid)" d="M0 0h1000v460H0z"/>
+ <path fill="url(#grain)" d="M0 0h1000v460H0z"/>
+ <g fill="none" stroke="url(#line)" stroke-width="1.25" stroke-opacity=".65">
+   <use href="#wave" transform="translate(52 0)"/><use href="#wave" transform="translate(74 0)"/><use href="#wave" transform="translate(96 0)"/>
+   <use href="#wave" transform="translate(118 0)"/><use href="#wave" transform="translate(140 0)"/><use href="#wave" transform="translate(162 0)"/>
+   <use href="#wave" transform="translate(184 0)"/><use href="#wave" transform="translate(206 0)"/><use href="#wave" transform="translate(228 0)"/>
+   <use href="#wave" transform="translate(250 0)"/><use href="#wave" transform="translate(272 0)"/><use href="#wave" transform="translate(294 0)"/>
+   <use href="#wave" transform="translate(316 0)"/><use href="#wave" transform="translate(338 0)"/><use href="#wave" transform="translate(360 0)"/>
+   <use href="#wave" transform="translate(382 0)"/><use href="#wave" transform="translate(404 0)"/>
+ </g>
+ <g fill="none" stroke="#ffd6a6" stroke-opacity=".5">
+  <circle cx="786" cy="225" r="168"/><circle cx="786" cy="225" r="151" stroke-dasharray="1.5 7"/><path d="M781 67h10m-5-5v10m-5 314h10m-5-5v10M612 225h10m-5-5v10m333-5h10m-5-5v10"/>
+ </g>
+</svg>

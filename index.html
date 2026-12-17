@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Protocolo LASER — Força com peso corporal</title>
+  <meta name="description" content="Três sessões de corpo inteiro com peso corporal. Registre as séries e mantenha seu próprio ritmo.">
+  <meta name="theme-color" content="#101013">
+  <meta name="color-scheme" content="dark light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LASER">
+  <meta property="og:title" content="Protocolo LASER">
+  <meta property="og:description" content="Treino com peso corporal em três sessões, em sequência e no seu ritmo.">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/premium.css">
+  <script>
+    try { var t = (JSON.parse(localStorage.getItem("laser.v1") || "{}").ajustes || {}).tema; if (t) document.documentElement.dataset.tema = t; } catch (e) {}
+  </script>
+  <script src="js/data.js" defer></script>
+  <script src="js/logic.js" defer></script>
+  <script src="js/figures.js" defer></script>
+  <script src="js/fx.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="sr" href="#app">Pular para o conteúdo</a>
+  <header class="topo">
+    <a class="marca" href="#/hoje" aria-label="Protocolo LASER — início">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#101013"/><path d="M14 50 L50 14" stroke="#ff855d" stroke-width="5" stroke-linecap="round"/><path d="M14 50 L50 14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="50" cy="14" r="5" fill="#f4d5b8"/></svg>
+      <span>LASER</span>
+    </a>
+    <span class="esp"></span><span class="brand-info">TREINO NATURAL</span>
+    <button class="btn pri btn-instalar" id="btnInstalar" hidden>Instalar</button>
+  </header>
+
+  <div id="falhaGravacao" class="aviso" role="alert" hidden>O navegador bloqueou a gravação ou está sem espaço. Antes de sair, exporte uma cópia em Ajustes.</div>
+  <main id="app" tabindex="-1">
+    <noscript><p>O Protocolo LASER precisa de JavaScript ativado.</p></noscript>
+  </main>
+
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="#/hoje" data-rota="hoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Hoje</a>
+    <a href="#/biblioteca" data-rota="biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg>Exercícios</a>
+    <a href="#/painel" data-rota="painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Painel</a>
+    <a href="#/guia" data-rota="guia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/></svg>Ciência</a>
+    <a href="#/ajustes" data-rota="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="dlg" aria-labelledby="tituloDialogo"></dialog>
+  <dialog id="coachDlg" aria-labelledby="tituloCoach"></dialog>
+</body>
+</html>
