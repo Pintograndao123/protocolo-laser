@@ -1,8 +1,8 @@
-# Protocolo LASER 3.0
+# Protocolo LASER 3.1
 
 [**Abrir o aplicativo**](https://pintograndao123.github.io/protocolo-laser/)
 
-Treino de corpo inteiro com peso corporal, no chão e na parede. A rotação A → B → C avança ao concluir uma sessão, independentemente do calendário. Inclui biblioteca de exercícios, demonstrações vetoriais e instruções por nível.
+Treino de corpo inteiro com peso corporal, no chão e na parede. Escolha A, B ou C em qualquer ordem. [Abrir diretamente o treino C](https://pintograndao123.github.io/protocolo-laser/#/hoje/C). O ciclo A → B → C é uma sugestão calculada a partir da última sessão concluída, não uma exigência. Inclui biblioteca de exercícios, demonstrações vetoriais e instruções por nível.
 
 Os dados ficam no navegador. Para migrar do site anterior, exporte seu backup por lá e importe nesta versão.
 

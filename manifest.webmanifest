@@ -1,7 +1,7 @@
 {
   "name": "Protocolo LASER",
   "short_name": "LASER",
-  "description": "Treino de corpo inteiro sem equipamentos. Alterne A, B e C no seu ritmo.",
+  "description": "Treino de corpo inteiro sem equipamentos. Escolha A, B ou C em qualquer ordem.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./#/hoje",

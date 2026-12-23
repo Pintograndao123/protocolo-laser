@@ -79,7 +79,7 @@
     if (sess) {
       if(!plain(sess)||!plain(sess.plano)||!Array.isArray(sess.registros)||!sess.registros.every(validSeries)||!num(sess.inicio,0,8640000000000000)) return false;
       var p = sess.plano;
-      if(p.sessao!==obj.proxima||!own(P.versoes,p.versao)) return false;
+      if(!P.ordemSessoes.includes(p.sessao)||!own(P.versoes,p.versao)) return false;
       if (obj.schema===2) {
         if (!plain(sess.dorEx) || !plain(sess.pular) || !Array.isArray(p.blocos)||!p.blocos.every(b=>plain(b)&&num(b.series,1,4)&&Number.isInteger(b.series)&&num(b.n,1,4)&&Array.isArray(b.itens)&&(!b.extras||(Array.isArray(b.extras)&&b.extras.every(id=>b.itens.includes(id))))&&b.itens.every(id=>own(P.exercicios,id)&&!P.exercicios[id].legado))) return false;
         if(!Array.isArray(p.aquecimento)||!p.aquecimento.every(i=>Number.isInteger(i)&&P.aquecimento[i])||!Array.isArray(p.selo)||!p.selo.every(i=>Number.isInteger(i)&&P.selo[i])||!P.ordemSessoes.includes(p.faiscaId)||typeof p.rir!=="string"||!["1–2","2–3","3"].includes(p.rir)||!Number.isInteger(sess.idx)||!num(sess.idx,0,passos(p).length-1)) return false;
@@ -246,7 +246,7 @@
     var st = clone(state);
     var mudancas = [];
     var planejadas = seriesPlanejadas(sessao.plano);
-    var conta = sessao.plano.sessao===state.proxima && nucleoConcluido(sessao.plano,sessao.registros || []);
+    var conta = P.ordemSessoes.includes(sessao.plano.sessao) && nucleoConcluido(sessao.plano,sessao.registros || []);
     var porEx = {};
     (sessao.registros || []).forEach(function (r) { (porEx[r.ex] = porEx[r.ex] || []).push(r); });
     var emDescida = state.flags.descidaTemporaria > 0;

@@ -1,5 +1,5 @@
 /* LASER 3 · offline somente para os arquivos estáticos conhecidos da aplicação. */
-const VERSAO = "laser-v3.0.0";
+const VERSAO = "laser-v3.1.0";
 const ARQUIVOS = ['index.html','manifest.webmanifest','css/app.css','css/premium.css','js/data.js','js/logic.js','js/figures.js','js/fx.js','js/app.js','icons/icon.svg','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/pulse.svg','icons/contour.svg'];
 const base = self.registration.scope;
 const known = new Set(ARQUIVOS.map(p=>new URL(p,base).href));

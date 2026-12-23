@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const L = window.LASER, P = window.PROTOCOLO, FIG = window.LASER_FIG, FX = window.LASER_FX;
-  const CHAVE = "laser.v1", VERSAO_APP = "3.0.0";
+  const CHAVE = "laser.v1", VERSAO_APP = "3.1.0";
   const ORDEM_SLOTS = ["Joelho", "Puxar", "Empurrar", "Quadril", "Ombros", "Braços", "Core", "Panturrilha"];
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -90,7 +90,7 @@
     timers.forEach(clearInterval); timers = [];
     scrollTo(0, 0);
     let r = rotaAtual();
-    if (r !== "hoje") { exibida=null; modoHoje=null; }
+    if (r !== "hoje") modoHoje=null;
     document.body.dataset.rota = r;
     $$(".nav a").forEach((a) => (a.dataset.rota === r || (r==="niveis"&&a.dataset.rota==="biblioteca")) ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
     if (r !== "treino") FX.manterAcesa(false);
@@ -105,7 +105,7 @@
   const perfis = {universal:'Universal', feminino:'Feminino', masculino:'Masculino'};
   const focos = {equilibrio:'Equilibrado', superior:'Costas e tronco', inferior:'Glúteos e pernas'};
   const faseNome = f => f === 'escultura' ? 'Avançado' : 'Adaptação';
-  let exibida = null, modoHoje = null;
+  let modoHoje = null;
   const dicas = {
     universal:'Escolha o foco pelo que quer desenvolver. Ajuste o nível de cada movimento pela técnica e pelo esforço.',
     feminino:'Se o ciclo menstrual afetar seu conforto, ajuste o esforço pelos sintomas, sem calendário obrigatório. Gestantes e pessoas no pós-parto precisam de orientação individual.',
@@ -139,7 +139,7 @@
   function bannerHoje(now) {
     const sess = S.flags.sessaoEmAndamento;
     const fora = L.avaliarFaltas(S,now).dias;
-    if(sess) return `<div class="banner"><p><b>Treino salvo em andamento.</b> ${sess.registros.filter(r=>!r.pulada).length} séries registradas. ${L.diasEntre(new Date(sess.inicio).toISOString(),now)>0?'A sessão começou em outro dia. Antes de retomar, reaqueça ou encerre e recomece sem compensar.':''}</p><div class="banner-acoes"><button class="btn sec" data-acao="encerrarHoje">Encerrar sessão</button></div></div>`;
+    if(sess) return `<div class="banner"><p><b>Treino ${sess.plano.sessao} em andamento.</b> ${sess.registros.filter(r=>!r.pulada).length} séries registradas. ${L.diasEntre(new Date(sess.inicio).toISOString(),now)>0?'A sessão começou em outro dia. Antes de retomar, reaqueça ou encerre e recomece sem compensar.':''}</p><div class="banner-acoes"><button class="btn sec" data-acao="encerrarHoje">Encerrar sessão</button></div></div>`;
     if(S.flags.ofertaDescida) return `<div class="banner"><p><b>Retorno após ${fora} dias sem treino.</b> Hoje: até 2 séries, com 3 repetições na reserva. Quer reduzir a dificuldade por quatro sessões?</p><div class="banner-acoes"><button class="btn pri" data-acao="aceitarDescida">Reduzir um nível</button><button class="btn sec" data-acao="recusarDescida">Manter níveis</button></div></div>`;
     if(S.flags.descidaTemporaria>0) return `<div class="banner"><b>Retorno gradual.</b> Até duas séries, RIR 3 e um nível abaixo por mais ${S.flags.descidaTemporaria} sessão(ões).</div>`;
     if(S.flags.reentrada) return `<div class="banner"><b>Retorno após ${fora} dias sem treino.</b> Hoje: até duas séries por exercício, com 3 repetições na reserva.</div>`;
@@ -150,24 +150,29 @@
   }
   function telaHoje(main) {
     const now=agoraISO(); avaliarFaltas(now);
-    const sess=S.flags.sessaoEmAndamento, id=exibida||S.proxima, atual=id===S.proxima;
+    const sess=S.flags.sessaoEmAndamento;
+    const escolhida = /^#\/hoje\/([ABC])$/.exec(location.hash)?.[1];
+    const id=escolhida||sess?.plano.sessao||S.proxima, emCurso=sess?.plano.sessao===id;
     const fase=L.fase(S), s=P.sessoes[id], ajustes=S.ajustes;
-    const modo = (sess&&atual) ? sess.plano.versao : (modoHoje || ((S.flags.moido||S.flags.reentrada)?'expressa':'completa'));
-    const plano=(sess&&atual) ? sess.plano : L.planoSessao(S,id,modo);
+    const modo = emCurso ? sess.plano.versao : (modoHoje || ((S.flags.moido||S.flags.reentrada)?'expressa':'completa'));
+    const plano=emCurso ? sess.plano : L.planoSessao(S,id,modo);
     const dias=L.ultimos28(S,now), n7=L.sessoesNoPeriodo(S,now,7);
     const contagem=L.passos(plano).filter(p=>p.tipo==='serie');
     const minutos=P.versoes[modo].minutos;
-    const proxima = L.proximaDe(S.proxima);
     const mapaBlocos={1:'Joelho e puxada',2:'Empurrar e quadril',3:'Acessórios',4:'Core e panturrilhas'};
     const focoABC={A:'O essencial, bem feito.', B:'Controle e força unilateral.', C:'Amplitude com controle.'};
     const pos=P.ordemSessoes.indexOf(id)+1;
     const agenda = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
     main.innerHTML=`<div class="page-head"><div><p class="date">${agenda}</p><h1>Treino de hoje<span class="em">.</span></h1><p class="page-intro">Força de corpo inteiro, no seu ritmo.</p></div><button class="perfil-btn" data-acao="perfil">${icon('perfil')}<span>${perfis[ajustes.perfil]}</span>${icon('edit')}</button></div>
       <div class="home-grid"><div class="primary">
+        <section class="cycle" aria-label="Escolha seu treino"><div class="card-topo"><h2>Qual treino hoje?</h2><span class="muted">Escolha livre</span></div>
+          <div class="cycle-picker" role="group" aria-label="Sessões de corpo inteiro">${P.ordemSessoes.map(k=>`<button data-acao="ver" data-id="${k}" aria-pressed="${id===k}"><b>${k}</b><span>${P.sessoes[k].nome}<small>${k===sess?.plano.sessao?'Em andamento':k===S.proxima?'Sugerido':'Livre'}</small></span></button>`).join('')}</div>
+          <p class="mini-txt">${icon('info')} <span>A, B e C são treinos de corpo inteiro. Você pode começar por qualquer um. Faltou? Não precisa compensar.</span></p>
+        </section>
         <div class="feature">
           <div class="cover" data-cover="${id}">
             <div class="cover-text">
-            <div class="cover-kicker"><span>${atual?(sess?'Em andamento':'Próxima sessão'):'Prévia da sessão'}</span><span class="cover-index">0${pos} / 03</span></div>
+            <div class="cover-kicker"><span>${emCurso?'Em andamento':id===S.proxima?'Sugestão do ciclo':'Sua escolha'}</span><span class="cover-index">0${pos} / 03</span></div>
             <h2>${s.nome}<span class="em">.</span></h2>
             <p class="cover-sub">${focoABC[id]}</p>
             <div class="specs"><span>${icon('tempo')}${minutos} min</span><span>${icon('bloco')}${contagem.length} séries</span></div>
@@ -175,18 +180,15 @@
             <span class="cover-foot">${faseNome(plano.fase)} · Corpo inteiro</span><div class="session-stamp" aria-label="Sessão ${id}">${id}</div>
           </div>
           <div class="session-body">
-          <div class="section-note"> <strong>${atual&&sess?'Seu treino ficou salvo':'Escolha a duração'}</strong><span>${atual&&sess?'Rascunho neste aparelho':'Mesmo núcleo em todas as versões'}</span></div>
-          ${atual&&sess?`<div class="progress-label"><span>${P.versoes[modo].nome}</span><span>Etapa ${sess.idx+1} / ${L.passos(sess.plano).length}</span></div><progress max="${L.passos(sess.plano).length}" value="${sess.idx+1}"></progress>`:
+          <div class="section-note"> <strong>${emCurso?'Seu treino ficou salvo':'Escolha a duração'}</strong><span>${emCurso?'Rascunho neste aparelho':'Mesmo núcleo em todas as versões'}</span></div>
+          ${emCurso?`<div class="progress-label"><span>${P.versoes[modo].nome}</span><span>Etapa ${sess.idx+1} / ${L.passos(sess.plano).length}</span></div><progress max="${L.passos(sess.plano).length}" value="${sess.idx+1}"></progress>`:
           `<div class="version-picker" role="group" aria-label="Duração da sessão">${Object.entries(P.versoes).map(([k,v])=>`<button data-acao="versao" data-ver="${k}" aria-pressed="${k===modo}"><b>${v.nome}</b><span>${v.minutos} min</span></button>`).join('')}</div>`}
-          ${atual?`<button class="btn pri go" data-acao="iniciar" data-versao="${modo}">${icon('play')}${sess?'Continuar treino':'Iniciar treino '+id}</button>`:`<button class="btn sec go" data-acao="ver" data-id="${S.proxima}">${icon('voltar')}Voltar ao treino ${S.proxima}</button>`}
-          <div class="footnote">${icon('info')}<span>${atual?'Só com o peso do corpo, chão e parede.':'Visualizar não altera a sequência.'}</span></div>
+          <button class="btn pri go" data-acao="iniciar" data-id="${id}" data-versao="${modo}">${icon('play')}${emCurso?'Continuar treino '+id:'Iniciar treino '+id}</button>
+          <div class="footnote">${icon('info')}<span>Só com o peso do corpo, chão e parede.</span></div>
           </div>
         </div>
         ${bannerHoje(now)}
-        <div class="cycle" aria-label="Prévia das sessões"><div class="card-topo"><h2>Seu ciclo</h2><span class="muted">A · B · C</span></div>
-          <div class="cycle-picker">${P.ordemSessoes.map(k=>`<button data-acao="ver" data-id="${k}" aria-pressed="${id===k}"><b>${k}</b><span>${P.sessoes[k].nome}<small>${k===S.proxima?'Próxima':k===proxima?'Depois':'Em seguida'}</small></span></button>`).join('')}</div>
-          <p class="mini-txt">${icon('voltar')} <span>Faltou? A fila continua onde você parou. Priorize 2–3 treinos em dias não consecutivos.</span></p>
-        </div>
+
       </div>
       <aside class="secondary">
         <div class="worklist">
@@ -206,8 +208,8 @@
     acoes(main,{
       demo:b=>abrirCoach(b.dataset.id,+b.dataset.n),
       versao:b=>{modoHoje=b.dataset.ver;refresh()},
-      ver:b=>{exibida=b.dataset.id;refresh(); if(innerWidth<850)main.scrollIntoView({block:'start',behavior:reduzMov()?'auto':'smooth'});},
-      iniciar:b=>sess?ir('treino'):iniciar(b.dataset.versao), perfil:editarPerfil,
+      ver:b=>{ir('hoje/'+b.dataset.id);},
+      iniciar:b=>emCurso?ir('treino'):iniciar(id,b.dataset.versao), perfil:editarPerfil,
       encerrarHoje:()=>encerrarSessao(),
       aceitarDescida:()=>{S.flags.descidaTemporaria=4;S.flags.ofertaDescida=null;salvar();render()},
       recusarDescida:()=>{S.flags.ofertaDescida=null;salvar();render()},
@@ -216,7 +218,8 @@
     });
   }
 
-  async function iniciar(versao) {
+  async function iniciar(id,versao) {
+    if (!P.ordemSessoes.includes(id) || !Object.hasOwn(P.versoes,versao)) return;
     FX.desbloquear();
     if(!S.onboarding) {
       const aviso=await dialogo({titulo:"Antes de começar",texto:P.guia.find(x=>x.titulo==='Segurança').texto,html:`<p>Comece no seu nível, sem buscar falha. ${esc(dicas[S.ajustes.perfil])}</p>`,botoes:[{rotulo:"Entendi, iniciar",valor:"sim"},{rotulo:"Ajustar níveis",valor:"nivel",classe:"sec"},{rotulo:"Voltar",classe:"sec"}]});
@@ -226,16 +229,24 @@
     }
     if(S.flags.ofertaDescida){toast('Escolha como retomar no aviso de retorno.');$('.banner')?.scrollIntoView({block:'center'});return;}
     if (S.flags.sessaoEmAndamento) {
-      const r = await dialogo({ titulo: "Já existe uma sessão em andamento", texto: "Quer continuar a sessão aberta ou descartá-la e começar outra?", botoes: [{ rotulo: "Continuar a aberta", valor: "cont" }, { rotulo: "Descartar e começar", valor: "nova", classe: "perigo" }, { rotulo: "Cancelar", valor: null, classe: "sec" }] });
-      if (r === "cont") return ir("treino");
-      if (r !== "nova") return;
-    } else if (L.treinouHoje(S, agoraISO())) {
-      await dialogo({titulo:'Treino já registrado hoje',texto:'Para recuperar, não dobre as sessões. A próxima continua na fila.',botoes:[{rotulo:'Voltar'}]});return;
+      const aberta=S.flags.sessaoEmAndamento, anterior=aberta.plano.sessao;
+      if (anterior===id) return ir('treino');
+      const temSeries=aberta.registros.length>0;
+      const r = await dialogo({titulo:'O treino '+anterior+' está em andamento',texto:temSeries?'Você já registrou séries. Revise e salve o treino anterior antes de iniciar outro.':'Nenhuma série registrada. Quer trocar de treino?',botoes:[
+        {rotulo:temSeries?'Revisar e salvar '+anterior:'Trocar para '+id,valor:'trocar'},
+        {rotulo:'Continuar treino '+anterior,valor:'continuar',classe:'sec'},
+        {rotulo:'Cancelar',classe:'sec'}]});
+      if (r==='continuar') return ir('treino');
+      if (r!=='trocar') return;
+      if (temSeries) return encerrarSessao();
+    }
+    if (L.treinouHoje(S, agoraISO())) {
+      await dialogo({titulo:'Treino já registrado hoje',texto:'Você já concluiu um treino hoje. Não precisa compensar faltas; na volta, escolha qualquer sessão.',botoes:[{rotulo:'Voltar'}]});return;
     } else if (L.avaliarFaltas(S,agoraISO()).dias===0) {
       if(!await dialogo({titulo:'Você treinou ontem',texto:'Se puder, prefira um dia de recuperação entre sessões. Avalie se está com disposição e sem dor.',botoes:[{rotulo:'Voltar',classe:'sec'},{rotulo:'Continuar',valor:1}]}))return;
     }
     S.flags.sessaoEmAndamento = {
-      plano: L.planoSessao(S, S.proxima, versao), idx: 0, registros: [], inicio: Date.now(),
+      plano: L.planoSessao(S, id, versao), idx: 0, registros: [], inicio: Date.now(),
       pular: {}, dorEx: {}, descanso: null, anunciado: -1, faiscaSim: false
     };
     salvar();
@@ -311,7 +322,7 @@
       sess.idx = passos.length - 1; sess.descanso = null; salvar();
       ir("treino");
     } else {
-      const r = await dialogo({ titulo: "Descartar a sessão?", texto: "Não há séries registradas. A fila continua na mesma sessão.", botoes: [{ rotulo: "Descartar", valor: "sim", classe: "perigo" }, { rotulo: "Cancelar", valor: null, classe: "sec" }] });
+      const r = await dialogo({ titulo: "Descartar a sessão?", texto: "Não há séries registradas. Sua sugestão de treino não muda.", botoes: [{ rotulo: "Descartar", valor: "sim", classe: "perigo" }, { rotulo: "Cancelar", valor: null, classe: "sec" }] });
       if (r) { S.flags.sessaoEmAndamento = null; salvar(); ir("hoje"); }
     }
   }
@@ -717,19 +728,19 @@
     main.innerHTML = topo + `<section class="resumo">
       <div class="selo-ok" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><path d="M30 52l13 13 27-30"/></svg></div>
       <h1>Sessão ${sess.plano.sessao} ${prev.conta?'concluída':'parcial'}</h1>
-      ${prev.conta?'':'<p class="aviso">Os blocos 1 e 2 não foram completados sem dor. O registro parcial ficará no diário e a sequência não avança.</p>'}
+      ${prev.conta?'':'<p class="aviso">Os blocos 1 e 2 não foram completados sem dor. O registro parcial ficará no diário e a sugestão não muda.</p>'}
       <p class="sub">${series} séries · ${min} min · versão ${esc(P.versoes[sess.plano.versao].nome)}</p>
       ${prev.mudancas.length ? `<h2>Na próxima vez</h2><ul class="mudancas">${prev.mudancas.map((m) => `<li class="${m.tipo}">${esc(textoMudanca(m))}</li>`).join("")}</ul>`
         : `<p class="mini-txt">Mantenha os níveis. Aumente as repetições aos poucos, sem perder a técnica.</p>`}
-      <p>Próxima da fila: <b>Sessão ${prev.estado.proxima}</b></p>
+      <p>Próxima sugestão: <b>Sessão ${prev.estado.proxima}</b></p>
       <button class="btn pri grande" data-acao="concluir">${prev.conta?"Concluir e salvar":"Salvar parcial"}</button></section>`;
     mapa.concluir = () => {
       if (S.flags.sessaoEmAndamento!==sess) return;
       const r = L.concluir(S, sess, agoraISO());
       S = r.estado; salvar();
-      if(!r.conta){ir("hoje");toast("Parcial salvo. A fila não mudou.");return;}
+      if(!r.conta){ir("hoje");toast("Parcial salvo. A sugestão não mudou.");return;}
       FX.concluido();
-      FX.falar(`Sessão concluída. Próxima: sessão ${S.proxima}.`);
+      FX.falar(`Sessão concluída. Próxima sugestão: sessão ${S.proxima}.`);
       document.body.classList.add("laser-fx"); setTimeout(() => document.body.classList.remove("laser-fx"), 1400);
       ir("hoje");
       toast(r.mudancas.some((m) => m.tipo === "subiu") ? "Sessão salva. Você subiu de nível!" : "Sessão salva. Descanse antes do próximo treino.");
@@ -880,7 +891,7 @@
       <ol class="escada">${d.niveis.map((n,i)=>`<li class="${i+1===info.nivelSalvo?'atual':''}">${esc(n.nome)} · ${faixaTxt(n.faixa||d.faixa,n.medida||d.medida)}${n.porLado?' por lado':''}</li>`).join('')}</ol></div></article>`;
     }).join('')).join('');
     main.innerHTML=`<section class="cab"><p class="eyebrow">Método LASER</p><h1>Ciência e prática</h1><p class="sub">Força com o peso do corpo, em casa. Os estudos orientam o plano, mas não validam esta sequência específica como a melhor para todo mundo.</p></section>
-      ${sec('Como usar o ciclo',`<p>${esc(g('Faltas'))}</p><ul><li><b>Completa:</b> quatro blocos, condicionamento opcional e mobilidade.</li><li><b>Expressa:</b> duas séries de cada exercício dos dois primeiros blocos, condicionamento opcional e equilíbrio.</li><li><b>Mínima:</b> aquecimento breve e uma série de cada um dos quatro movimentos centrais.</li></ul><p>O ciclo avança depois de salvar todos os movimentos dos blocos 1 e 2. Uma sessão parcial fica no painel sem avançar a fila. Não precisa terminá-la no mesmo dia.</p><p>As durações são estimativas. Elas podem aumentar com descanso, repetições extras e séries por lado.</p>`,true)}
+      ${sec('Como usar o ciclo',`<p>${esc(g('Faltas'))}</p><ul><li><b>Completa:</b> quatro blocos, condicionamento opcional e mobilidade.</li><li><b>Expressa:</b> duas séries de cada exercício dos dois primeiros blocos, condicionamento opcional e equilíbrio.</li><li><b>Mínima:</b> aquecimento breve e uma série de cada um dos quatro movimentos centrais.</li></ul><p>Você pode fazer A, B ou C em qualquer ordem. Ao salvar os dois blocos centrais completos, a sugestão passa à letra seguinte à que você fez. Uma sessão parcial fica no painel sem alterar a sugestão. Não precisa terminá-la no mesmo dia.</p><p>As durações são estimativas. Elas podem aumentar com descanso, repetições extras e séries por lado.</p>`,true)}
       ${sec('Hipertrofia natural e volume',`<p>${esc(g('Por que funciona'))}</p><p>Na etapa avançada, três sessões completas equilibradas somam nove séries por padrão principal de movimento. Isso não significa nove séries diretas para cada músculo. Com ênfase, há uma série extra de puxada ou quadril por sessão. Frequência, intensidade e recuperação também importam.</p><p>Sem equipamento, a tração e a sobrecarga das pernas podem ficar limitadas com o tempo. Uma barra ou elástico pode ser útil no futuro, mas não é necessário neste programa.</p>`)}
       ${sec('Perfis e ênfase',`<p>O trabalho central é o mesmo em todos os perfis. Qualquer pessoa pode usar a ênfase de tronco ou pernas. Ela ordena primeiro os movimentos prioritários e, na Completa avançada, aumenta uma série em puxada ou quadril.</p><p>${esc(dicas[S.ajustes.perfil])}</p><p>Altere os ajustes pelo botão de perfil na tela Hoje. Durante uma sessão iniciada, as novas preferências entram no treino seguinte.</p>`)}
       ${sec('Intensidade, níveis e descanso',`<p>${esc(P.regras.rir)}</p><p>RIR 0 significa que outra repetição não sairia com técnica. Em isometrias, em vez de contar repetições, pare antes de perder a posição.</p><p>${esc(P.regras.nivelInicial)}</p><p>${esc(P.regras.subir)} Registre a reserva para habilitar progressão em repetições. Pike e nórdico sobem apenas por ajuste manual; nos exercícios comuns, há intensificadores no último nível.</p><p>${esc(P.regras.serieMecanica)}</p><p>${esc(P.descanso.texto)}</p><p>${esc(P.cadencia)} As figuras são esquemas gerais e não substituem as instruções de cada variação.</p><a href="#/niveis">Revisar níveis</a> · <a href="#/biblioteca">Abrir biblioteca de movimentos</a>`)}
@@ -976,7 +987,7 @@
         if (!L.validarBackup(obj)) throw new Error("inválido");
         const r = await dialogo({ titulo: "Restaurar este backup?", texto: `${(obj.historico || []).length} sessões. Os dados atuais deste aparelho serão substituídos.`, botoes: [{ rotulo: "Restaurar", valor: 1 }, { rotulo: "Cancelar", valor: null, classe: "sec" }] });
         if (!r) return;
-        const original = S; S = L.migrar(obj); if (!salvar()) { S = original; toast("Não foi possível importar. O histórico anterior foi preservado."); return; } exibida=null; modoHoje=null; aplicarTema(); FIG.estatico(!S.ajustes.animar || reduzMov()); toast("Backup restaurado."); ir("hoje");
+        const original = S; S = L.migrar(obj); if (!salvar()) { S = original; toast("Não foi possível importar. O histórico anterior foi preservado."); return; } modoHoje=null; aplicarTema(); FIG.estatico(!S.ajustes.animar || reduzMov()); toast("Backup restaurado."); ir("hoje");
       } catch (e) { toast("Arquivo inválido: não é um backup do LASER."); }
     };
     fr.readAsText(file);

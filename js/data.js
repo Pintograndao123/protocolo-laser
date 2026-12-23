@@ -290,7 +290,7 @@
     {
       "ateDias": 13,
       "acao": "nada",
-      "texto": "Segue a fila, mesmos níveis."
+      "texto": "Escolha A, B ou C e mantenha os níveis."
     },
     {
       "ateDias": 30,
@@ -1156,7 +1156,7 @@
   "guia": [
     {
       "titulo": "As 10 regras",
-      "texto": "1) Faça a sessão indicada na sequência A, B, C. 2) Organize 2–3 treinos em dias não consecutivos. 3) Não compense uma falta com o dobro de séries. 4) Se faltou tempo, escolha a Expressa ou a Mínima. 5) Aqueça os movimentos que vai treinar. 6) Trabalhe em amplitude confortável. 7) Pare com 1–3 repetições em reserva. 8) Registre o que fez, não a meta. 9) Só aumente a dificuldade com técnica estável. 10) Combine força, alimentação suficiente, sono e atividade aeróbica."
+      "texto": "1) Escolha A, B ou C. A sequência é uma sugestão. 2) Organize 2–3 treinos em dias não consecutivos. 3) Não compense uma falta com o dobro de séries. 4) Se faltou tempo, escolha a Expressa ou a Mínima. 5) Aqueça os movimentos que vai treinar. 6) Trabalhe em amplitude confortável. 7) Pare com 1–3 repetições em reserva. 8) Registre o que fez, não a meta. 9) Só aumente a dificuldade com técnica estável. 10) Combine força, alimentação suficiente, sono e atividade aeróbica."
     },
     {
       "titulo": "Por que funciona",
@@ -1168,7 +1168,7 @@
     },
     {
       "titulo": "Faltas",
-      "texto": "Fez A na segunda e faltou na quarta? Na sexta faça B. Depois vem C, mesmo que já seja outra semana. Com 1–13 dias sem treino, mantenha a fila e ajuste o esforço. Com 14–30, a primeira sessão limita cada exercício a duas séries e sugere RIR 3. Acima disso, o app oferece um nível abaixo por quatro sessões. São regras práticas, não limites biológicos. Uma pausa longa pode reduzir a capacidade; após doença ou lesão, reavalie antes de voltar."
+      "texto": "Fez A na segunda e faltou na quarta? Na sexta, B é a sugestão, mas C também está livre. Ao concluir C, o app sugere A. Com 1–13 dias sem treino, escolha a sessão e ajuste o esforço. Com 14–30, a primeira sessão limita cada exercício a duas séries e sugere RIR 3. Acima disso, o app oferece um nível abaixo por quatro sessões. São regras práticas, não limites biológicos. Uma pausa longa pode reduzir a capacidade; após doença ou lesão, reavalie antes de voltar."
     },
     {
       "titulo": "Sinais de excesso",
